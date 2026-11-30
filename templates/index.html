@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>VoiceBridge AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Brand -->
+        <div class="brand">
+            <span class="logo">✦</span>
+            <span>VoiceBridge AI</span>
+        </div>
+
+        <!-- Microphone -->
+        <div class="mic-icon">🎙️</div>
+
+        <h1>VoiceBridge AI</h1>
+
+        <p>Speak freely. Connect globally.</p>
+
+        <!-- Language Selection -->
+        <select id="language">
+            <option value="te-IN">Telugu</option>
+            <option value="en-IN">English</option>
+            <option value="hi-IN">Hindi</option>
+        </select>
+
+        <!-- Voice Recording -->
+        <button id="start-btn">
+            🎤 Start Speaking
+        </button>
+
+        <p class="status">Ready to listen</p>
+
+        <!-- Speech Output -->
+        <div class="speech-box">
+            <h3>Your Speech</h3>
+            <p id="transcript">
+                Your words will appear here...
+            </p>
+        </div>
+
+        <!-- Text Chat -->
+        <div class="chat-box">
+
+            <h3>Ask VoiceBridge AI</h3>
+
+            <input
+                type="text"
+                id="user-message"
+                placeholder="Type your message..."
+                autocomplete="off"
+            >
+
+            <button id="send-btn">
+                Send
+            </button>
+
+        </div>
+
+        <!-- AI Response -->
+        <div class="response-box">
+
+            <h3>AI Response</h3>
+
+            <p id="ai-response">
+                Waiting for your message...
+            </p>
+
+            <button id="speak-btn">
+                🔊 Speak Response
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
