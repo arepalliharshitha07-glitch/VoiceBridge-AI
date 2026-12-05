@@ -1,4 +1,7 @@
+
 .env
+voicebridge.db
+reset_password.py
+uploads/
 venv/
 __pycache__/
-uploads/

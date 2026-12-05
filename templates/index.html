@@ -1,93 +1,806 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceBridge AI | Workspace</title>
 
-    <title>VoiceBridge AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        :root {
+            --bg: #080b14;
+            --panel: #101626;
+            --border: #252e45;
+            --text: #f2f3ff;
+            --muted: #8994ae;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        button, input, select, textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .app {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 265px 1fr;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            background: #0d1321;
+            border-right: 1px solid var(--border);
+            padding: 25px 18px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 4px 8px 30px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            font-size: 23px;
+            background: linear-gradient(135deg, #7059ed, #c05cff);
+            box-shadow: 0 0 25px #8866ff44;
+        }
+
+        .new-chat {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #8068e6;
+            background: linear-gradient(110deg, #7059ed, #8f55dc);
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 7px 22px #7758ed33;
+            transition: .2s;
+        }
+
+        .new-chat:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px #7758ed55;
+        }
+
+        .section-label {
+            color: #687590;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            margin: 32px 9px 15px;
+        }
+
+        #history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            max-height: 48vh;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 9px;
+            border-radius: 9px;
+            background: #ffffff06;
+            color: #c4cbe0;
+            font-size: 12px;
+        }
+
+        .history-item.active {
+            background: linear-gradient(100deg, #7658ed35, #a05be925);
+            border: 1px solid #9275ff80;
+            color: white;
+            box-shadow: 0 0 15px #9275ff15;
+        }
+
+        .history-item.active span {
+            color: #c7b8ff;
+            font-weight: 600;
+        }
+
+        .history-item span {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .history-item button {
+            padding: 5px 7px;
+            border: 1px solid #303953;
+            border-radius: 6px;
+            color: #c3b4ff;
+            background: #171f32;
+            font-size: 10px;
+        }
+
+        .history-item button:hover {
+            background: #39305e;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+        }
+
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 12px;
+            border: 1px solid #ffffff10;
+            border-radius: 12px;
+            background: #ffffff06;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7559e8, #b75bdb);
+            font-weight: 700;
+        }
+
+        .user-info strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .user-info small {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .logout {
+            display: block;
+            margin-top: 15px;
+            text-align: center;
+            color: #a9b1c6;
+            text-decoration: none;
+            font-size: 12px;
+            padding: 11px;
+            border-radius: 9px;
+            transition: .2s;
+        }
+
+        .logout:hover {
+            color: #ff929e;
+            background: #ff667a12;
+        }
+
+        /* MAIN AREA */
+
+        .main {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 28px 5%;
+            background:
+                radial-gradient(circle at 50% 25%, #34235b22, transparent 35%),
+                var(--bg);
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .topbar h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 17px;
+        }
+
+        .topbar p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .online {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: #8ce2bd;
+            padding: 9px 13px;
+            background: #39c98b12;
+            border: 1px solid #39c98b30;
+            border-radius: 30px;
+        }
+
+        .online-dot {
+            width: 7px;
+            height: 7px;
+            background: #55dca1;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #55dca1;
+        }
+
+        /* HERO */
+
+        .welcome {
+            text-align: center;
+            padding: 35px 0 5px;
+        }
+
+        .welcome-label {
+            color: #b09aff;
+            font-size: 10px;
+            letter-spacing: 2.5px;
+            font-weight: 700;
+        }
+
+        .welcome h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(28px, 4vw, 43px);
+            letter-spacing: -1.5px;
+            margin-top: 12px;
+        }
+
+        .welcome h1 span {
+            background: linear-gradient(90deg, #9c83ff, #d18bff);
+            color: transparent;
+            background-clip: text;
+            -webkit-background-clip: text;
+        }
+
+        .welcome p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        /* AI ORB */
+
+        .orb-section {
+            height: 210px;
+            display: grid;
+            place-items: center;
+            position: relative;
+        }
+
+        .orb {
+            width: 125px;
+            height: 125px;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 32% 28%, #e4caff, #a17bff 25%, #6339c9 60%, #17102f 100%);
+            box-shadow:
+                0 0 30px #9269ff99,
+                0 0 80px #7545ff55,
+                inset -12px -12px 25px #17102f;
+            animation: float 4s ease-in-out infinite;
+            z-index: 2;
+        }
+
+        .orb-ring {
+            position: absolute;
+            width: 180px;
+            height: 65px;
+            border: 1px solid #b28bff77;
+            border-radius: 50%;
+            transform: rotate(-25deg);
+        }
+
+        .orb-ring.two {
+            transform: rotate(55deg);
+            width: 165px;
+            border-color: #d18bff55;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* LIVE VOICE LISTENING ANIMATION */
+
+        .orb.listening {
+            animation: voicePulse 1.2s ease-in-out infinite;
+            box-shadow:
+                0 0 35px #a17bff,
+                0 0 90px #9269ff,
+                0 0 140px #7545ff88,
+                inset -12px -12px 25px #17102f;
+        }
+
+        .orb-ring.listening {
+            animation: ringGlow 1.5s ease-in-out infinite;
+            border-color: #d0aaff;
+        }
+
+        .orb-ring.two.listening {
+            animation-delay: .25s;
+        }
+
+        @keyframes voicePulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.16);
+            }
+        }
+
+        @keyframes ringGlow {
+            0%, 100% {
+                opacity: .45;
+                filter: drop-shadow(0 0 2px #a17bff);
+            }
+            50% {
+                opacity: 1;
+                filter: drop-shadow(0 0 12px #c5a6ff);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orb.listening,
+            .orb-ring.listening {
+                animation: none;
+            }
+        }
+
+        /* LANGUAGE */
+
+        .language-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        #language {
+            background: #151e31;
+            color: white;
+            border: 1px solid #343d59;
+            padding: 10px 15px;
+            border-radius: 9px;
+            outline: none;
+        }
+
+        /* CHAT */
+
+        .chat-area {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .message-card {
+            border: 1px solid var(--border);
+            background: linear-gradient(145deg, #151d30, #101726);
+            border-radius: 16px;
+            padding: 17px;
+            margin-bottom: 13px;
+            box-shadow: 0 10px 30px #00000020;
+        }
+
+        .card-heading {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #bbaaff;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .card-heading span {
+            width: 27px;
+            height: 27px;
+            display: grid;
+            place-items: center;
+            background: #8c6aff20;
+            border-radius: 8px;
+        }
+
+        .message-content {
+            color: #c4cbe0;
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .response-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 12px;
+        }
+
+        .speak-btn {
+            background: #8b6aff18;
+            border: 1px solid #8b6aff55;
+            color: #c6b8ff;
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 11px;
+        }
+
+        .speak-btn:hover {
+            background: #8b6aff35;
+        }
+
+        /* INPUT */
+
+        .input-card {
+            margin-top: 18px;
+            padding: 12px;
+            border: 1px solid #373454;
+            border-radius: 16px;
+            background: #141a2b;
+            box-shadow: 0 10px 35px #00000035;
+        }
+
+        #user-message {
+            width: 100%;
+            min-height: 48px;
+            resize: vertical;
+            padding: 12px;
+            color: white;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 13px;
+        }
+
+        #user-message::placeholder {
+            color: #75809a;
+        }
+
+        .input-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 4px 2px;
+            border-top: 1px solid #ffffff10;
+        }
+
+        .voice-btn {
+            border: 1px solid #735de6;
+            background: #735de61b;
+            color: #c1b4ff;
+            border-radius: 9px;
+            padding: 10px 14px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .voice-btn:hover {
+            background: #735de644;
+        }
+
+        .send-btn {
+            border: none;
+            border-radius: 9px;
+            padding: 11px 20px;
+            color: white;
+            background: linear-gradient(100deg, #7359ed, #a052df);
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 5px 15px #7755e544;
+        }
+
+        .send-btn:hover {
+            filter: brightness(1.15);
+        }
+
+        .status {
+            min-height: 22px;
+            text-align: center;
+            color: #8c97b0;
+            font-size: 11px;
+            margin-top: 14px;
+        }
+
+        /* PREVIOUS MESSAGES */
+
+        #previous-messages {
+            margin-top: 20px;
+        }
+
+        #messages-list p {
+            padding: 10px;
+            margin: 8px 0;
+            background: #ffffff08;
+            border-radius: 9px;
+            color: #cbd2e5;
+            font-size: 12px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .footer {
+            text-align: center;
+            color: #58637d;
+            font-size: 10px;
+            margin-top: auto;
+            padding-top: 25px;
+        }
+
+        @media(max-width: 850px) {
+            .app {
+                grid-template-columns: 210px 1fr;
+            }
+
+            .sidebar {
+                padding: 20px 12px;
+            }
+
+            .main {
+                padding: 22px 4%;
+            }
+        }
+
+        @media(max-width: 650px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                min-height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .brand {
+                padding-bottom: 15px;
+            }
+
+            .sidebar .section-label,
+            #history-list,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .new-chat {
+                max-width: 180px;
+            }
+
+            .orb-section {
+                height: 175px;
+            }
+
+            .welcome {
+                padding-top: 25px;
+            }
+        }
+
+        @media(max-width: 420px) {
+            .main {
+                padding: 18px 15px;
+            }
+
+            .topbar h2 {
+                font-size: 14px;
+            }
+
+            .online {
+                font-size: 9px;
+                padding: 7px 9px;
+            }
+
+            .input-actions {
+                flex-wrap: wrap;
+            }
+
+            .voice-btn, .send-btn {
+                flex: 1;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <div class="container">
+<div class="app">
 
-        <!-- Brand -->
+    <aside class="sidebar">
+
         <div class="brand">
-            <span class="logo">✦</span>
-            <span>VoiceBridge AI</span>
+            <div class="brand-icon">✦</div>
+            VoiceBridge AI
         </div>
 
-        <!-- Microphone -->
-        <div class="mic-icon">🎙️</div>
-
-        <h1>VoiceBridge AI</h1>
-
-        <p>Speak freely. Connect globally.</p>
-
-        <!-- Language Selection -->
-        <select id="language">
-            <option value="te-IN">Telugu</option>
-            <option value="en-IN">English</option>
-            <option value="hi-IN">Hindi</option>
-        </select>
-
-        <!-- Voice Recording -->
-        <button id="start-btn">
-            🎤 Start Speaking
+        <button class="new-chat" id="new-chat-btn">
+            + &nbsp; New Conversation
         </button>
 
-        <p class="status">Ready to listen</p>
+        <div class="section-label">YOUR CONVERSATIONS</div>
 
-        <!-- Speech Output -->
-        <div class="speech-box">
-            <h3>Your Speech</h3>
-            <p id="transcript">
-                Your words will appear here...
+        <div id="history-list">
+            Loading conversations...
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="user-card">
+                <div class="avatar">V</div>
+                <div class="user-info">
+                    <strong>VoiceBridge User</strong>
+                    <small>Personal workspace</small>
+                </div>
+            </div>
+
+            <a href="{{ url_for('logout') }}" class="logout">
+                ↗ &nbsp; Sign out
+            </a>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h2>AI Workspace</h2>
+                <p>Your intelligent communication space</p>
+            </div>
+
+            <div class="online">
+                <span class="online-dot"></span>
+                Workspace
+            </div>
+        </header>
+
+        <section class="welcome">
+            <div class="welcome-label">✧ YOUR PERSONAL AI ASSISTANT</div>
+
+            <h1>
+                Speak freely.<br>
+                <span>Connect globally.</span>
+            </h1>
+
+            <p>
+                Your voice is the beginning of every great conversation.
             </p>
+        </section>
+
+        <section class="orb-section">
+            <div class="orb-ring"></div>
+            <div class="orb-ring two"></div>
+            <div class="orb"></div>
+        </section>
+
+        <div class="language-row">
+            <label for="language">Conversation language</label>
+
+            <select id="language">
+                <option value="en-IN">English</option>
+                <option value="te-IN">తెలుగు</option>
+                <option value="hi-IN">हिन्दी</option>
+            </select>
         </div>
 
-        <!-- Text Chat -->
-        <div class="chat-box">
+        <section class="chat-area">
 
-            <h3>Ask VoiceBridge AI</h3>
+            <div class="message-card">
+                <div class="card-heading">
+                    <span>◉</span>
+                    YOUR SPEECH
+                </div>
 
-            <input
-                type="text"
-                id="user-message"
-                placeholder="Type your message..."
-                autocomplete="off"
-            >
+                <div class="message-content" id="transcript">
+                    Your words will appear here...
+                </div>
+            </div>
 
-            <button id="send-btn">
-                Send
-            </button>
+            <div class="message-card">
+                <div class="card-heading">
+                    <span>✦</span>
+                    AI RESPONSE
+                </div>
 
-        </div>
+                <div class="message-content" id="ai-response">
+                    Waiting for your message...
+                </div>
 
-        <!-- AI Response -->
-        <div class="response-box">
+                <div class="response-actions">
+                    <button class="speak-btn" id="speak-btn">
+                        ♫ &nbsp; Listen to response
+                    </button>
+                </div>
+            </div>
 
-            <h3>AI Response</h3>
+            <div class="input-card">
 
-            <p id="ai-response">
-                Waiting for your message...
-            </p>
+                <textarea
+                    id="user-message"
+                    placeholder="Ask anything... Type your message here."
+                    rows="2"
+                ></textarea>
 
-            <button id="speak-btn">
-                🔊 Speak Response
-            </button>
+                <div class="input-actions">
 
-        </div>
+                    <button class="voice-btn" id="start-btn">
+                        🎤 &nbsp; Start Speaking
+                    </button>
 
-    </div>
+                    <button class="send-btn" id="send-btn">
+                        Send Message &nbsp; →
+                    </button>
 
-    <!-- JavaScript -->
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+                </div>
+
+            </div>
+
+            <div class="status">
+                Ready to listen
+            </div>
+
+            <div id="previous-messages" hidden>
+                <div class="message-card">
+                    <div class="card-heading">
+                        <span>◷</span>
+                        PREVIOUS CONVERSATION
+                    </div>
+
+                    <div id="messages-list"></div>
+                </div>
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            POWERED BY AI · BUILT TO CONNECT THE WORLD
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
 
 </body>
 </html>
