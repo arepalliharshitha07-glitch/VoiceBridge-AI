@@ -1,3 +1,5 @@
+
+
 # 🎙️ VoiceBridge AI
 
 ### Your Voice. Your Language. Your AI Assistant.
@@ -49,7 +51,6 @@ VoiceBridge-AI/
 ├── requirements.txt
 ├── Dockerfile
 ├── docker-compose.yml
-├── .env
 ├── .gitignore
 │
 ├── templates/
@@ -61,9 +62,13 @@ VoiceBridge-AI/
 │   ├── style.css
 │   └── script.js
 │
-├── uploads/
+├── screenshots/
+│   ├── login.png
+│   ├── dashboard.png
+│   ├── chat-response.png
+│   └── voice-assistant.png
 │
-└── voicebridge.db
+└── README.md
 ```
 
 ---
@@ -182,6 +187,26 @@ Make sure your environment variables are configured correctly before starting th
 
 ---
 
+## 📸 Project Screenshots
+
+### 1. Login Page
+
+![Login Page](screenshots/login.png)
+
+### 2. Main Dashboard
+
+![Dashboard](screenshots/dashboard.png)
+
+### 3. AI Chat Response
+
+![Chat Response](screenshots/chat-response.png)
+
+### 4. Voice Assistant
+
+![Voice Assistant](screenshots/voice-assistant.png)
+
+---
+
 ## 🔮 Future Enhancements
 
 - More Indian language support.
@@ -208,3 +233,4 @@ GitHub: [@arepalliharshitha07-glitch](https://github.com/arepalliharshitha07-gli
 If you find this project interesting, consider giving it a ⭐ on GitHub!
 
 **VoiceBridge AI – Breaking Language Barriers with AI.**
+
